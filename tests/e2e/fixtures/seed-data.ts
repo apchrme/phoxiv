@@ -286,6 +286,16 @@ export const USERS = {
 		email: 'an-merger@e2e.test',
 		role: null
 	},
+	/**
+	 * owned by pages/notifications.spec.ts: signs in like announcementMerger, but
+	 * the first merge POST fails, so the merge only lands on the next page load.
+	 */
+	announcementRetrier: {
+		id: 'e2e-an-retrier',
+		name: 'Rita Retry',
+		email: 'an-retrier@e2e.test',
+		role: null
+	},
 	// ── Credits: see CREDITS_ROWS ──
 	/**
 	 * frozen. Credited with three of CREDITS's files and nothing else, so it

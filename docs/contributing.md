@@ -228,6 +228,7 @@ Use these instead of writing the markup again:
 | `forms/Field.svelte`         | a labelled control. Omit `for` when the control is a button; the label becomes a `<span>`                                                      |
 | `forms/SubmitButton.svelte`  | any submit. Takes the `Pending` key the form was tracked under and owns the busy state                                                         |
 | `forms/ConfirmSubmit.svelte` | a destructive submit. The only way this app asks for confirmation; never `window.confirm`                                                      |
+| `forms/DeleteCard.svelte`    | an editor's delete card: a `?/<action>` form around a `ConfirmSubmit`, with `onDeleted` for the redirect                                       |
 | `forms/Repeater.svelte`      | a list of rows the contributor adds to and deletes from                                                                                        |
 | `EmptyState.svelte`          | an empty list, or a failed fetch. They differ, hence `variant`                                                                                 |
 | `PageHeader.svelte`          | the block at the top of a page                                                                                                                 |

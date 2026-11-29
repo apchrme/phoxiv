@@ -9,7 +9,7 @@ import {
 	field,
 	fieldList,
 	ok,
-	parseRouteId as parseId,
+	parseRouteId,
 	type Validated
 } from '#lib/server/forms.js';
 import {
@@ -46,7 +46,7 @@ const REQUIRED_MAX = 10000;
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const { db } = requireAdmin(locals);
-	const id = parseId(params.id);
+	const id = parseRouteId(params.id);
 	if (id === 'invalid') error(404, 'Badge not found');
 
 	const [badge, manualProblems, olympiadOptions, holderList] = await Promise.all([
@@ -203,7 +203,7 @@ export const actions: Actions = {
 	 */
 	save: async ({ request, params, locals }) => {
 		const { db, user: actor } = requireAdmin(locals);
-		const id = parseId(params.id);
+		const id = parseRouteId(params.id);
 		if (id === 'invalid') return actionFail(404, 'save', 'Badge not found');
 		const data = await request.formData();
 
@@ -249,7 +249,7 @@ export const actions: Actions = {
 	/** Deletes the badge; its problem links and awards cascade. */
 	delete: async ({ params, locals }) => {
 		const { db, user: actor } = requireAdmin(locals);
-		const id = parseId(params.id);
+		const id = parseRouteId(params.id);
 		if (id === 'invalid') return actionFail(404, 'delete', 'Badge not found');
 		if (id === null) return actionFail(400, 'delete', 'Nothing to delete');
 

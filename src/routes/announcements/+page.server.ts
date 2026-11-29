@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { setNoStore } from '#lib/server/cache.js';
-import { listAllReadIds, listAnnouncements } from '#lib/server/db/queries/announcements.js';
+import { listAnnouncements, listReadIds } from '#lib/server/db/queries/announcements.js';
+import type { NotificationsPayload } from '#lib/announcements.js';
 
 /**
  * Every announcement, newest first. Outside `(reg)` and `no-store`: in the
@@ -12,7 +13,7 @@ export const load: PageServerLoad = async ({ locals, setHeaders }) => {
 	setNoStore(setHeaders);
 	const [announcements, read] = await Promise.all([
 		listAnnouncements(locals.db),
-		locals.user ? listAllReadIds(locals.db, locals.user.id) : null
+		locals.user ? listReadIds(locals.db, locals.user.id) : null
 	]);
-	return { announcements, read };
+	return { announcements, read } satisfies NotificationsPayload;
 };

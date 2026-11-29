@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import SvelteSeo from 'svelte-seo';
-	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import ConfirmSubmit from '#lib/components/forms/ConfirmSubmit.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
+	import DeleteCard from '#lib/components/forms/DeleteCard.svelte';
 	import { formToasts, Pending } from '#lib/forms.svelte.js';
 	import AnnouncementForm from './AnnouncementForm.svelte';
 	import type { PageProps } from './$types';
@@ -56,38 +53,16 @@
 		<AnnouncementForm bind:this={announcementForm} {data} {pending} />
 
 		{#if data.announcement}
-			<form
-				method="POST"
-				action="?/delete"
-				use:enhance={pending.track('delete', {
-					// Only once it has gone: a refused delete stays on the page, and the
-					// unsaved-changes prompt must keep working there.
-					onDone: (result) => {
-						if (result.type === 'redirect') announcementForm?.allowLeave();
-					}
-				})}
-			>
-				<Card.Root class="border-destructive/40">
-					<Card.Header>
-						<Card.Title>Delete announcement</Card.Title>
-						<Card.Description>
-							Removes it from the bell and the announcements page. This can't be undone.
-						</Card.Description>
-					</Card.Header>
-					<Card.Content>
-						<ConfirmSubmit
-							{pending}
-							key="delete"
-							icon={Trash2Icon}
-							title="Delete {data.announcement.title}?"
-							description="It disappears for everyone. This can't be undone."
-							confirmLabel="Delete announcement"
-						>
-							Delete announcement
-						</ConfirmSubmit>
-					</Card.Content>
-				</Card.Root>
-			</form>
+			<DeleteCard
+				{pending}
+				action="delete"
+				title="Delete announcement"
+				description="Removes it from the bell and the announcements page. This can't be undone."
+				confirmTitle="Delete {data.announcement.title}?"
+				confirmDescription="It disappears for everyone. This can't be undone."
+				confirmLabel="Delete announcement"
+				onDeleted={() => announcementForm?.allowLeave()}
+			/>
 		{/if}
 	</div>
 {/key}

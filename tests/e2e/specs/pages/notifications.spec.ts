@@ -1,5 +1,6 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { ANNOUNCEMENTS } from '../../fixtures/seed-data';
+import { MARK_READ_MAX } from '../../../../src/lib/announcements';
 import { sessionCookie } from '../../support/auth';
 import { expect, test } from '../../support/test';
 import { gotoReady } from '../../support/ui';
@@ -9,8 +10,9 @@ import { gotoReady } from '../../support/ui';
  * announcements count as seen, signed out (localStorage) and signed in (the
  * account), and the merge from one to the other at sign-in.
  *
- * Reads the frozen ANNOUNCEMENTS. Owns USERS.announcementReader and
- * USERS.announcementMerger, whose seen sets it writes. admin/announcements.spec.ts
+ * Reads the frozen ANNOUNCEMENTS. Owns USERS.announcementReader,
+ * USERS.announcementMerger and USERS.announcementRetrier, whose seen sets it
+ * writes. admin/announcements.spec.ts
  * posts announcements while this runs, so everything here is found by title and
  * no test asserts the unread total.
  */
@@ -119,6 +121,41 @@ test.describe('the notifications bell', () => {
 		await expect.poll(() => stored(page)).toBeNull();
 	});
 
+	test('a failed merge keeps the browser seen set until a later page load lands it', async ({
+		page,
+		context,
+		apiAs
+	}) => {
+		await gotoReady(page, '/about');
+		await openBell(page);
+		await expect.poll(() => stored(page)).toContain(String(newest.id));
+
+		// The first POST after signing in (the merge) fails.
+		let refused = 0;
+		await page.route('**/notifications', (route) => {
+			if (route.request().method() !== 'POST' || refused > 0) return route.fallback();
+			refused++;
+			return route.fulfill({ status: 500 });
+		});
+		await context.addCookies([sessionCookie('announcementRetrier')]);
+		await gotoReady(page, '/olympiads');
+		await expect.poll(() => refused).toBe(1);
+
+		// Opening the bell loads again, which must not take the failed merge as done.
+		await openBell(page);
+		expect(await stored(page)).toContain(String(newest.id));
+		const api = await apiAs('announcementRetrier');
+		expect(await accountRead(api)).not.toContain(newest.id);
+
+		// The next full page load retries, and only then drops the browser's copy.
+		await page.reload();
+		await expect(page.locator('html')).toHaveAttribute('data-hydrated', '');
+		await expect
+			.poll(() => accountRead(api))
+			.toEqual(expect.arrayContaining([older.id, newest.id]));
+		await expect.poll(() => stored(page)).toBeNull();
+	});
+
 	test('the endpoint refuses to mark anything signed out, or a malformed body', async ({
 		apiAs
 	}) => {
@@ -140,7 +177,7 @@ test.describe('the notifications bell', () => {
 			{ ids: ['1'] },
 			{ ids: [0] },
 			{ ids: [1.5] },
-			{ ids: Array.from({ length: 101 }, (_, i) => i + 1) }
+			{ ids: Array.from({ length: MARK_READ_MAX + 1 }, (_, i) => i + 1) }
 		]) {
 			const response = await api.post('/notifications', { data });
 			expect(response.status(), JSON.stringify(data).slice(0, 40)).toBe(400);

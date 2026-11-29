@@ -24,17 +24,18 @@ export const load: PageServerLoad = async ({ locals, request, setHeaders }) => {
 		getOlympiadNames(locals.db)
 	]);
 
-	// Page data is readable in the page source, so a hidden requirement and the
-	// progress towards it are nulled here, not just left unrendered, until the
-	// user earns the badge.
-	// Chosen here, per request, so the header is right on first paint. Cloudflare
-	// puts the visitor's IANA zone on `request.cf`; without it the hour is UTC.
+	// The greeting is chosen here, per request, so the header is right on first
+	// paint. Cloudflare puts the visitor's IANA zone on `request.cf`; without it
+	// the hour is UTC.
 	const timeZone = (request as Request & { cf?: { timezone?: string } }).cf?.timezone;
 	return {
 		dashboard: {
 			greeting: pickGreeting(hourIn(timeZone)),
 			description: pickDescription(),
 			rows,
+			// Page data is readable in the page source, so a hidden requirement and
+			// the progress towards it are nulled here, not just left unrendered,
+			// until the user earns the badge.
 			badges: standings.map(({ badge, count, earnedAt }) => ({
 				...toVisibleBadge(badge, olympiadNames, earnedAt !== null),
 				count: visibleCount(badge, count, earnedAt !== null),

@@ -300,11 +300,17 @@ opened.
 - **Signed in or not comes from the endpoint**, never `data.user`, which a cached
   page can carry across a sign-in. When the answer says signed in and the
   browser still holds a seen set, it is POSTed (the endpoint drops ids of
-  deleted announcements) and then removed, so a browser starts afresh after
-  signing out.
+  deleted announcements) and removed only once every POST succeeds, so a
+  browser starts afresh after signing out. The merge runs once per page load;
+  a failed one stays in storage and is retried on the next.
+- **One call marks things seen.** `markViewed(ids, read?)` records `ids` and
+  returns those that were unseen, which the caller marks "New". The bell
+  leaves `read` to the endpoint's answer.
 - **`/announcements` lists everything**, so it can't rely on the bell's seen set,
   which covers only the newest five. Being `no-store`, its load returns the
-  user's whole seen set itself, as the dashboard returns its rows.
+  user's whole seen set itself, as the dashboard returns its rows, in the
+  endpoint's `{ announcements, read }` shape. The page passes that `read` to
+  `markViewed`, so it works before the bell's fetch has landed.
 
 Bodies are Markdown, rendered once on save by `#lib/server/markdown.ts`, like an
 olympiad description. An edit keeps the id, so it doesn't make an announcement

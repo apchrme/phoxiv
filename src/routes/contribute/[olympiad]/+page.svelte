@@ -10,7 +10,7 @@
 	import IconCard from './IconCard.svelte';
 	import OlympiadMetadataForm from './OlympiadMetadataForm.svelte';
 	import ImportTitlesCard from './ImportTitlesCard.svelte';
-	import DeleteOlympiadCard from './DeleteOlympiadCard.svelte';
+	import DeleteCard from '#lib/components/forms/DeleteCard.svelte';
 
 	let { data, form }: PageProps = $props();
 
@@ -113,9 +113,16 @@
 	<ImportTitlesCard bind:this={importCard} olympiad={data.olympiad} {pending} />
 
 	{#if data.canDelete}
-		<DeleteOlympiadCard
-			olympiadName={data.olympiad.name}
+		<!-- Only the superadmin gets `canDelete`; the action checks for itself. -->
+		<DeleteCard
 			{pending}
+			action="deleteOlympiad"
+			title="Delete olympiad"
+			description="Only the superadmin sees this. It permanently removes the olympiad and everything under it."
+			confirmTitle="Delete {data.olympiad.name}?"
+			confirmDescription="The olympiad, all of its years and problems, every uploaded file and its icon are permanently removed — along with every user's tracked progress on those problems. This cannot be undone."
+			confirmLabel="Delete olympiad"
+			trigger="Delete this olympiad"
 			onDeleted={() => metadataForm?.allowLeave()}
 		/>
 	{/if}

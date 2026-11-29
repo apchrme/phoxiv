@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { announcementReads, announcements, user, type DB } from '../index';
 import type { Announcement } from '#lib/announcements.js';
 
@@ -59,53 +59,44 @@ export async function getAnnouncement(db: DB, id: number) {
 }
 
 /**
- * Which of `ids` the user has seen. Served by the unique (user, announcement)
- * index. `ids` must be at most ~90 long (D1 caps bound parameters at 100).
+ * Which announcements the user has seen: those among `ids`, or every one when
+ * `ids` is omitted (`/announcements`, which lists them all). Served by the
+ * unique (user, announcement) index. `ids` must be at most ~90 long (D1 caps
+ * bound parameters at 100).
  */
-export async function listReadIds(db: DB, userId: string, ids: number[]): Promise<number[]> {
-	if (ids.length === 0) return [];
+export async function listReadIds(db: DB, userId: string, ids?: number[]): Promise<number[]> {
+	if (ids?.length === 0) return [];
+	const forUser = eq(announcementReads.userId, userId);
 	const rows = await db
 		.select({ id: announcementReads.announcementId })
 		.from(announcementReads)
-		.where(
-			and(eq(announcementReads.userId, userId), inArray(announcementReads.announcementId, ids))
-		)
+		.where(ids ? and(forUser, inArray(announcementReads.announcementId, ids)) : forUser)
 		.all();
 	return rows.map((r) => r.id);
 }
-
-/** Every announcement the user has seen, for `/announcements`, which lists them all. */
-export async function listAllReadIds(db: DB, userId: string): Promise<number[]> {
-	const rows = await db
-		.select({ id: announcementReads.announcementId })
-		.from(announcementReads)
-		.where(eq(announcementReads.userId, userId))
-		.all();
-	return rows.map((r) => r.id);
-}
-
-/** Two bound parameters per row (`read_at` takes its default), so 40 rows stay under 100. */
-const INSERT_CHUNK = 40;
 
 /**
- * Marks `ids` seen for the user. Idempotent. Ids that don't name an
- * announcement are dropped first: D1 enforces foreign keys, and a sign-in merge
- * can carry ids of announcements deleted since the browser saw them. Callers
- * cap `ids` at `MARK_READ_MAX` so the existence check is one statement.
+ * Marks `ids` seen for the user. Idempotent. One `INSERT … SELECT` over
+ * `announcements`, so ids that don't name an announcement are dropped in the
+ * same statement: D1 enforces foreign keys, a sign-in merge can carry ids of
+ * announcements deleted since the browser saw them, and a separate existence
+ * check would race an admin's delete. Callers cap `ids` at `MARK_READ_MAX`, so
+ * the ids plus `userId` stay under D1's 100 bound parameters.
  */
 export async function markAnnouncementsRead(db: DB, userId: string, ids: number[]): Promise<void> {
 	const unique = [...new Set(ids)];
 	if (unique.length === 0) return;
-	const existing = await db
-		.select({ id: announcements.id })
-		.from(announcements)
-		.where(inArray(announcements.id, unique))
-		.all();
-	for (let i = 0; i < existing.length; i += INSERT_CHUNK) {
-		await db
-			.insert(announcementReads)
-			.values(existing.slice(i, i + INSERT_CHUNK).map((a) => ({ userId, announcementId: a.id })))
-			.onConflictDoNothing()
-			.run();
-	}
+	await db
+		.insert(announcementReads)
+		.select(
+			db
+				.select({
+					userId: sql<string>`${userId}`.as('user_id'),
+					announcementId: announcements.id
+				})
+				.from(announcements)
+				.where(inArray(announcements.id, unique))
+		)
+		.onConflictDoNothing()
+		.run();
 }

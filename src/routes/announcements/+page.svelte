@@ -20,18 +20,15 @@
 	 */
 	let fresh = $state<ReadonlySet<number>>(new Set());
 
-	// Signed in, the seen set comes from this page's own load, which covers every
-	// announcement; the shared one only knows the bell's. Signed out, it is the
-	// browser's, read here because this runs before the layout's `onMount`.
+	// `data.read` is this page's own `no-store` answer, covering every
+	// announcement; the shared set only knows the bell's.
 	onMount(() => {
-		const signedIn = data.read !== null;
-		const read = new Set(data.read ?? []);
-		notifications.hydrate();
-		const unseen = data.announcements
-			.map((a) => a.id)
-			.filter((id) => (signedIn ? !read.has(id) : !notifications.isRead(id, false)));
-		fresh = new Set(unseen);
-		notifications.markViewed(unseen, signedIn);
+		fresh = new Set(
+			notifications.markViewed(
+				data.announcements.map((a) => a.id),
+				data.read
+			)
+		);
 	});
 </script>
 

@@ -2,9 +2,10 @@ import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
 
 /**
- * Sanitiser for olympiad descriptions. The output is stored in
- * `olympiads.descriptionHtml` and rendered with `{@html}`, so keep this the only
- * allow-list; a second copy could drift into an XSS hole.
+ * Sanitiser for olympiad descriptions and announcement bodies. The output is
+ * stored (`olympiads.descriptionHtml`, `announcements.bodyHtml`) and rendered
+ * with `{@html}`, so keep this the only allow-list; a second copy could drift
+ * into an XSS hole.
  *
  * sanitize-html defaults plus `img`, `target`/`rel` on links, and `class`
  * everywhere. `script`, `style`, `iframe` and `on*` handlers stay excluded.

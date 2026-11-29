@@ -357,9 +357,11 @@ Unique on `(user_id, announcement_id)`, with a separate index on
   marked unseen; deleting the announcement deletes its rows.
 - **Signed-out visitors have no rows.** Their seen set lives in their browser's
   localStorage and is written here when they sign in.
-  `markAnnouncementsRead` drops ids that name no announcement first, because D1
-  enforces the foreign key and a browser can remember an announcement deleted
-  since.
+  `markAnnouncementsRead` is one `INSERT … SELECT` from `announcements`, so ids
+  that name no announcement are dropped in the same statement: D1 enforces the
+  foreign key, a browser can remember an announcement deleted since, and a
+  separate existence check would race an admin's delete. It binds the ids plus
+  the user id, so `POST /notifications` takes at most 90 ids (`MARK_READ_MAX`).
 - Neither table is served from `/api/*`. The bell reads both from the uncached
   `/notifications`.
 

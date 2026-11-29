@@ -193,7 +193,7 @@
 	<ContributorsButton olympiadId={olympiad.id} />
 </div>
 
-<!-- `md:py-3` too: tailwind-merge only overrides PageHeader's `md:py-8` with a matching modifier. -->
+<!-- `md:pt-7` too: tailwind-merge only overrides PageHeader's `md:py-8` with a matching modifier. -->
 <PageHeader title={olympiad.name} class="pt-4 md:pt-7">
 	{#if olympiad?.descriptionHtml}
 		<div class="prose max-w-none pt-3">

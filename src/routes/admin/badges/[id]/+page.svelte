@@ -1,13 +1,10 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import SvelteSeo from 'svelte-seo';
-	import Trash2Icon from '@lucide/svelte/icons/trash-2';
 	import BackLink from '#lib/components/BackLink.svelte';
 	import PageHeader from '#lib/components/PageHeader.svelte';
-	import ConfirmSubmit from '#lib/components/forms/ConfirmSubmit.svelte';
-	import * as Card from '#lib/components/ui/card/index.js';
+	import DeleteCard from '#lib/components/forms/DeleteCard.svelte';
 	import { formToasts, Pending } from '#lib/forms.svelte.js';
 	import { plural } from '#lib/utils/plural.js';
 	import BadgeForm from './BadgeForm.svelte';
@@ -58,42 +55,20 @@
 		{#if data.badge}
 			<HoldersList holders={data.holderList} />
 
-			<form
-				method="POST"
-				action="?/delete"
-				use:enhance={pending.track('delete', {
-					// Only once it has gone: a refused delete stays on the page, and the
-					// unsaved-changes prompt must keep working there.
-					onDone: (result) => {
-						if (result.type === 'redirect') badgeForm?.allowLeave();
-					}
-				})}
-			>
-				<Card.Root class="border-destructive/40">
-					<Card.Header>
-						<Card.Title>Delete badge</Card.Title>
-						<Card.Description>
-							Removes it from everyone who holds it. This can't be undone.
-						</Card.Description>
-					</Card.Header>
-					<Card.Content>
-						<ConfirmSubmit
-							{pending}
-							key="delete"
-							icon={Trash2Icon}
-							title="Delete {data.badge.name}?"
-							description="{plural(
-								data.holderList.length,
-								'person',
-								'people'
-							)} will lose it. This can't be undone."
-							confirmLabel="Delete badge"
-						>
-							Delete badge
-						</ConfirmSubmit>
-					</Card.Content>
-				</Card.Root>
-			</form>
+			<DeleteCard
+				{pending}
+				action="delete"
+				title="Delete badge"
+				description="Removes it from everyone who holds it. This can't be undone."
+				confirmTitle="Delete {data.badge.name}?"
+				confirmDescription="{plural(
+					data.holderList.length,
+					'person',
+					'people'
+				)} will lose it. This can't be undone."
+				confirmLabel="Delete badge"
+				onDeleted={() => badgeForm?.allowLeave()}
+			/>
 		{/if}
 	</div>
 {/key}

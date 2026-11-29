@@ -14,10 +14,10 @@ export const ANNOUNCEMENT_BODY_MAX = 10000;
 export const BELL_LIMIT = 5;
 
 /**
- * Most ids one `POST /notifications` may mark as seen. Keeps the existence
- * check to one `IN (…)` under D1's 100 bound parameters.
+ * Most ids one `POST /notifications` may mark as seen. Its one `INSERT … SELECT`
+ * binds these plus the user id, which must stay under D1's 100 bound parameters.
  */
-export const MARK_READ_MAX = 100;
+export const MARK_READ_MAX = 90;
 
 /** One announcement as the public sees it. `bodyHtml` is already sanitised. */
 export type Announcement = {
@@ -29,7 +29,8 @@ export type Announcement = {
 };
 
 /**
- * `GET /notifications`. `read` is `null` when signed out: the browser then
+ * `GET /notifications`, with the bell's announcements, and the `/announcements`
+ * load, with all of them. `read` is `null` when signed out: the browser then
  * keeps the seen set itself, in localStorage.
  */
 export type NotificationsPayload = {

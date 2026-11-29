@@ -34,9 +34,7 @@
 		// Normally already loaded by the layout; this also retries a failed fetch.
 		await notifications.load();
 		if (!open) return;
-		const ids = notifications.announcements.map((a) => a.id);
-		fresh = new Set(ids.filter((id) => !notifications.isRead(id)));
-		notifications.markViewed(ids);
+		fresh = new Set(notifications.markViewed(notifications.announcements.map((a) => a.id)));
 	}
 
 	// A link in an announcement, or "View all", navigates client-side, which
