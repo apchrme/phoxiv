@@ -6,7 +6,8 @@ import { gotoReady } from '../../support/ui';
 /*
  * The animated paths, which every other project skips by reducing motion: the
  * landing page's GSAP reveals and corpus band, the ⌘K dialog's animations, and
- * the Christmas palette's snow on `/`, signed out and in.
+ * the Christmas palette's snow on `/`, signed out and in, and its twinkling nav
+ * lights.
  *
  * Reads the frozen delta olympiad's 2020 problem (Delta Lens) for the ⌘K test.
  * The corpus tiles link olympiads the seed doesn't have. Writes nothing.
@@ -123,6 +124,14 @@ test.describe('the Christmas snow', () => {
 		await gotoReady(page, '/');
 		await choosePalette(page, 'Default');
 		await expect(snow).toBeHidden();
+	});
+
+	test('twinkles the nav lights on every page', async ({ page }) => {
+		const bulb = page.locator('nav:visible > [data-slot="festive-trim"] .bulb').first();
+		await gotoReady(page, '/privacy');
+		await choosePalette(page, 'Christmas');
+		await expect(bulb).toBeVisible();
+		await expect(bulb).not.toHaveCSS('animation-name', 'none');
 	});
 
 	test.describe('signed in', () => {

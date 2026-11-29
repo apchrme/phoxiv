@@ -351,10 +351,15 @@ Tailwind v4, configured in CSS; there is no `tailwind.config.js`.
   are inherited so they mean the same thing in every palette. Christmas is the
   only one so far; to add another, write both blocks and add it to `THEMES` in
   `DarkModeButton.svelte`. Its colours have no Catppuccin source, so their
-  comments name them instead. It also brings snow to `/`:
-  `src/routes/Snowfall.svelte` is always rendered and shown by CSS alone under
-  `html[data-theme='christmas']`, so it needs no script to appear and never
-  flashes in for other palettes. `prefers-reduced-motion` hides it.
+  comments name them instead. It also brings decorations, each always rendered
+  and shown by CSS alone under `html[data-theme='christmas']`, so they need no
+  script to appear and never flash in for other palettes. Snow, dots and
+  spinning crystals, falls on `/` (`src/routes/Snowfall.svelte`), and
+  `prefers-reduced-motion` hides it. The nav pills on every page wear a snow cap
+  and a string of twinkling lights (`src/routes/FestiveTrim.svelte`), and
+  reduced motion keeps the lights lit but still. The trim's tokens (`snow-cap`,
+  `bulb-*`) are defined only in the two Christmas blocks, since nothing else
+  shows it.
 - **Tokens.** Declared on `:root`, overridden under `.dark`, and exported to
   Tailwind through `@theme inline`. Utilities like `bg-card` work in both themes
   without a `dark:` variant.
@@ -372,6 +377,7 @@ Tailwind v4, configured in CSS; there is no `tailwind.config.js`.
   | `canvas`             | `html`, behind the app shell                             |
   | `scrim`              | dims the page behind a modal dialog or a sheet           |
   | `snow`               | the Christmas palette's snowflakes on `/`                |
+  | `snow-cap`, `bulb-*` | the Christmas nav trim; defined in that palette only     |
   | `badge-*`            | the ten badge accents in `#lib/badges.ts`                |
 
   Translucent tokens carry their alpha, since a theme may need a different one;

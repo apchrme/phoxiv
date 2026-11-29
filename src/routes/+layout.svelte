@@ -9,6 +9,7 @@
 	import * as NavigationMenu from '#lib/components/ui/navigation-menu/index.js';
 	import * as Sidebar from '#lib/components/ui/sidebar/index.js';
 	import AppSidebar from './AppSidebar.svelte';
+	import FestiveTrim from './FestiveTrim.svelte';
 	import ScrollToTop from '#lib/components/ScrollToTop.svelte';
 	import GlobalSearch from '#lib/components/search/GlobalSearch.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
@@ -80,13 +81,14 @@
 		<div class="flex w-full flex-1 flex-col lg:w-5/6 xl:w-2/3">
 			<!-- Mobile nav pill -->
 			<nav
-				class="sticky top-3 z-40 flex flex-row flex-wrap items-center justify-between gap-2 rounded-full bg-card p-1.5 shadow-sm ring-1 ring-foreground/10 md:hidden"
+				class="sticky top-3 z-40 grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-full bg-card p-1.5 shadow-sm ring-1 ring-foreground/10 md:hidden"
 			>
+				<FestiveTrim />
 				<Sidebar.Trigger />
 				<a href={resolve('/')}>
 					<img src={brand} alt="phoXiv" class="h-6 brightness-85 dark:brightness-100" />
 				</a>
-				<div class="flex items-center">
+				<div class="flex items-center justify-end">
 					<NotificationsButton variant="ghost" />
 					<button
 						onclick={() => (searchOpen = true)}
@@ -102,6 +104,7 @@
 			<nav
 				class="sticky top-3 z-40 hidden flex-row flex-wrap items-center justify-between gap-2 rounded-full bg-card p-1.5 shadow-sm ring-1 ring-foreground/10 md:flex"
 			>
+				<FestiveTrim />
 				<NavigationMenu.Root viewport={false}>
 					<NavigationMenu.List class="gap-1 sm:gap-2">
 						{#each PRIMARY_NAV as navLink (navLink.href)}

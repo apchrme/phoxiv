@@ -400,6 +400,24 @@ test.describe('the theme control', () => {
 		await expect(snow).toBeHidden();
 	});
 
+	// src/routes/FestiveTrim.svelte, in the root layout's nav pills: every page.
+	test('the Christmas palette trims the nav, and reduced motion stills it', async ({ page }) => {
+		const trim = page.locator('nav:visible > [data-slot="festive-trim"]');
+		await gotoReady(page, '/privacy');
+		await expect(trim).toBeHidden();
+
+		await choosePalette(page, 'Christmas');
+		await expect(trim).toBeVisible();
+		// Decorative: out of the accessibility tree, and clicks go through it.
+		await expect(trim).toHaveAttribute('aria-hidden', 'true');
+		await expect(trim).toHaveCSS('pointer-events', 'none');
+		// Lit, but not twinkling. The twinkle is checked in specs/motion/.
+		await expect(trim.locator('.bulb').first()).toHaveCSS('animation-name', 'none');
+
+		await choosePalette(page, 'Default');
+		await expect(trim).toBeHidden();
+	});
+
 	test('dark mode marks <html>, survives a reload, and switches back', async ({ page }) => {
 		const html = page.locator('html');
 		await gotoReady(page, '/privacy');
