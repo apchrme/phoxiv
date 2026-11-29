@@ -11,7 +11,9 @@ Under `prefers-reduced-motion` the lights stay lit but stop twinkling.
 Decorative: `aria-hidden`, and `pointer-events-none` so it never takes a click.
 -->
 <script lang="ts">
-	const BULBS = 16;
+	// The pill is narrow on a phone, so 16 bulbs bunch up there. Render a full
+	// string and a sparser one, and let CSS show whichever fits.
+	const COUNTS = { wide: 16, narrow: 8 } as const;
 	const COLOURS = ['red', 'gold', 'green', 'blue'] as const;
 
 	// A seeded generator rather than Math.random(), so the server and client
@@ -30,33 +32,42 @@ Decorative: `aria-hidden`, and `pointer-events-none` so it never takes a click.
 	// Each swag gets its own length (a share of the width) and its own sag depth.
 	// A quadratic with both ends at y=1 and its control point at y=c bottoms out
 	// at y=(1+c)/2, midway along its span, which is where the bulb hangs.
-	const weights = Array.from({ length: BULBS }, () => between(0.8, 1.4));
-	const total = weights.reduce((a, b) => a + b, 0);
-	let x = 0;
-	const swags = weights.map((w) => {
-		const length = (w / total) * WIDTH;
-		const control = between(10, 20);
-		const swag = { from: x, length, control, bottom: (1 + control) / 2 };
-		x += length;
-		return swag;
-	});
-
 	const f = (n: number) => n.toFixed(2);
-	const wire =
-		'M0 1' +
-		swags
-			.map((s) => ` Q${f(s.from + s.length / 2)} ${f(s.control)} ${f(s.from + s.length)} 1`)
-			.join('');
 
-	// The delays and durations are scattered too, so neighbours never pulse in step.
-	const bulbs = swags.map((s, i) => ({
-		left: ((s.from + s.length / 2) / WIDTH) * 100,
-		top: s.bottom * 10,
-		colour: COLOURS[i % COLOURS.length],
-		tilt: between(-12, 12),
-		duration: between(1.4, 2.6),
-		delay: -between(0, 2.1)
-	}));
+	const buildString = (count: number) => {
+		const weights = Array.from({ length: count }, () => between(0.8, 1.4));
+		const total = weights.reduce((a, b) => a + b, 0);
+		let x = 0;
+		const swags = weights.map((w) => {
+			const length = (w / total) * WIDTH;
+			const control = between(10, 20);
+			const swag = { from: x, length, control, bottom: (1 + control) / 2 };
+			x += length;
+			return swag;
+		});
+
+		const wire =
+			'M0 1' +
+			swags
+				.map((s) => ` Q${f(s.from + s.length / 2)} ${f(s.control)} ${f(s.from + s.length)} 1`)
+				.join('');
+
+		// The delays and durations are scattered too, so neighbours never pulse in step.
+		const bulbs = swags.map((s, i) => ({
+			left: ((s.from + s.length / 2) / WIDTH) * 100,
+			top: s.bottom * 10,
+			colour: COLOURS[i % COLOURS.length],
+			tilt: between(-12, 12),
+			duration: between(1.4, 2.6),
+			delay: -between(0, 2.1)
+		}));
+		return { wire, bulbs };
+	};
+
+	const strings = [
+		{ name: 'wide', ...buildString(COUNTS.wide) },
+		{ name: 'narrow', ...buildString(COUNTS.narrow) }
+	];
 </script>
 
 <div
@@ -79,25 +90,27 @@ Decorative: `aria-hidden`, and `pointer-events-none` so it never takes a click.
 	</svg>
 
 	<!-- The string of lights. -->
-	<div class="absolute inset-x-7 top-full -mt-px h-2.5">
-		<svg
-			class="absolute inset-0 size-full overflow-visible"
-			viewBox="0 0 {WIDTH} 10"
-			preserveAspectRatio="none"
-		>
-			<path class="wire" d={wire} vector-effect="non-scaling-stroke" />
-		</svg>
-		{#each bulbs as bulb, i (i)}
-			<span
-				class="bulb bulb-{bulb.colour}"
-				style:left="{bulb.left}%"
-				style:top="{bulb.top}%"
-				style:rotate="{bulb.tilt}deg"
-				style:animation-duration="{bulb.duration}s"
-				style:animation-delay="{bulb.delay}s"
-			></span>
-		{/each}
-	</div>
+	{#each strings as string (string.name)}
+		<div class="string string-{string.name} absolute inset-x-7 top-full -mt-px h-2.5">
+			<svg
+				class="absolute inset-0 size-full overflow-visible"
+				viewBox="0 0 {WIDTH} 10"
+				preserveAspectRatio="none"
+			>
+				<path class="wire" d={string.wire} vector-effect="non-scaling-stroke" />
+			</svg>
+			{#each string.bulbs as bulb, i (i)}
+				<span
+					class="bulb bulb-{bulb.colour}"
+					style:left="{bulb.left}%"
+					style:top="{bulb.top}%"
+					style:rotate="{bulb.tilt}deg"
+					style:animation-duration="{bulb.duration}s"
+					style:animation-delay="{bulb.delay}s"
+				></span>
+			{/each}
+		</div>
+	{/each}
 </div>
 
 <style>
@@ -107,6 +120,25 @@ Decorative: `aria-hidden`, and `pointer-events-none` so it never takes a click.
 
 	:global(html[data-theme='christmas']) .festive-trim {
 		display: block;
+	}
+
+	/* Below Tailwind's `sm` (640px) show the sparse string; from there up, the full one. */
+	.string-narrow {
+		display: block;
+	}
+
+	.string-wide {
+		display: none;
+	}
+
+	@media (min-width: 640px) {
+		.string-narrow {
+			display: none;
+		}
+
+		.string-wide {
+			display: block;
+		}
 	}
 
 	.snow-cap {
