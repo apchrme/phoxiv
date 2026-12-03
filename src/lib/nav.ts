@@ -27,9 +27,9 @@ export const PRIMARY_NAV: NavLink[] = [
 /** Links tucked behind the desktop nav's "more" dropdown. */
 export const SECONDARY_NAV: NavLink[] = [
 	{ href: resolve('about'), label: 'about', icon: InfoIcon },
-	{ href: resolve('contribute'), label: 'contribute', icon: HandHelping },
 	{ href: resolve('team'), label: 'team', icon: Users },
-	{ href: resolve('privacy'), label: 'privacy policy', icon: LockKeyhole }
+	{ href: resolve('privacy'), label: 'privacy policy', icon: LockKeyhole },
+	{ href: resolve('contribute'), label: 'contribute', icon: HandHelping }
 ];
 
 const ADMIN_NAV: NavLink = { href: resolve('admin'), label: 'admin', icon: Shield };

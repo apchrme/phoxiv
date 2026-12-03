@@ -103,7 +103,7 @@
 						-->
 						<span
 							class="stat-reels flex h-[2.5em] items-start gap-1 overflow-hidden tabular-nums md:h-[4em]"
-							style="mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);"
+							style="mask-image: linear-gradient(transparent, #000 10%, #000 82%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 10%, #000 82%, transparent);"
 							aria-hidden="true"
 						>
 							{#each digitsOf(value) as digit, j (j)}

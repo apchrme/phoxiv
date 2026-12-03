@@ -27,7 +27,7 @@
 
 <PageHeader
 	title="Team"
-	description="The admins and contributors who build the archive, by number of files uploaded."
+	description="Meet the people that maintain phoXiv!"
 />
 
 <ContributeCTA />
