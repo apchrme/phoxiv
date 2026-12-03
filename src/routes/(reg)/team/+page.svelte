@@ -25,10 +25,7 @@
 
 <SvelteSeo title="Team — phoXiv" description="The people who build and maintain phoXiv." />
 
-<PageHeader
-	title="Team"
-	description="Meet the people that maintain phoXiv!"
-/>
+<PageHeader title="Team" description="Meet the people that maintain phoXiv!" />
 
 <ContributeCTA />
 
