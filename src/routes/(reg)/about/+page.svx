@@ -12,7 +12,7 @@ phoXiv intends to be the most comprehensive archive of the high school physics o
 
 phoXiv is at the bottom of the physics olympiad archive information chain, so it'll be the first place you find recent olympiads. What I mean is that basically every web archive you see on the internet originates, one way or another, from phoXiv. Probably the most popular physics olympiad archive is Olimpicos, and they scraped phoXiv and copied over all of our files, even those that aren't credited in the footer. Thankfully they haven't figured out how to automate scraping, so a lot of the recent files aren't on Olimpicos yet. Other archives like Physcratic and Haslalab credit Olimpicos for their files, which is of course still ultimately from us.
 
-Unlike most archives, phoXiv has an open contributing system. Anyone can contribute (as long as you drop me an email first), so if you have something that's not on here, you can add it yourself! You will be credited. of course.
+Unlike most archives, phoXiv has an open contributing system. Anyone can contribute (as long as you drop me an email first), so if you have something that's not on here, you can add it yourself! You will be credited, of course.
 
 
 ## Why?
@@ -39,5 +39,9 @@ I have mentioned above that many physics olympiad websites have been lost to tim
 
 Make an account and [email me](mailto:apochrome@proton.me) to let me know you're interested in contributing. If you have any feature requests or suggestions, email me, create a [GitHub](https://github.com/apchrme/phoxiv) issue, or send a message in [#phoxiv-discussion](https://discord.com/channels/1477813246051356842/1489615518544433223) on the Discord server (if you can't see that link, you haven't joined the [server](https://discord.gg/SNBDY5nsgf)).
 
+
+## Are there equivalent archives for other subjects?
+
+Yes! Others have forked phoXiv to add olympiads from other subjects. Check out [boXiv](https://boxiv.vercel.app/), [aoXiv](https://aoxiv.aoguide.app/) and [loXiv](https://loxiv.bunchofcellulose.workers.dev/). Of course, Olimpicos copied from those archives wholesale too (as is typical of them).
 
 _Last edited: 6 December 2026_
