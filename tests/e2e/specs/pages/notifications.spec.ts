@@ -156,6 +156,43 @@ test.describe('the notifications bell', () => {
 		await expect.poll(() => stored(page)).toBeNull();
 	});
 
+	test('the panel rides with the navbar, and scrolling its list never scrolls the page', async ({
+		page
+	}) => {
+		// Enough long announcements that the list overflows.
+		const body = `<p>${'A long announcement body. '.repeat(40)}</p>`;
+		await page.route('**/notifications', (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({
+						json: {
+							announcements: [1, 2, 3, 4, 5].map((id) => ({
+								id,
+								title: `Stub ${id}`,
+								bodyHtml: body,
+								createdAt: Date.UTC(2026, 0, id)
+							})),
+							read: null
+						}
+					})
+				: route.fallback()
+		);
+		await gotoReady(page, '/about');
+		const panel = await openBell(page);
+
+		// Inside the sticky navbar, not portalled to <body>: a `fixed` panel is
+		// repositioned from a scroll listener, a frame behind the navbar.
+		expect(await panel.evaluate((el) => el.closest('nav') !== null)).toBe(true);
+
+		const list = panel.getByRole('list');
+		await list.hover();
+		for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 200);
+		// Far more wheel than the list holds: the rest would chain to the page.
+		await expect
+			.poll(() => list.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+			.toBeLessThan(1);
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+	});
+
 	test('the endpoint refuses to mark anything signed out, or a malformed body', async ({
 		apiAs
 	}) => {

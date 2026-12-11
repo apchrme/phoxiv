@@ -63,13 +63,27 @@
 			</span>
 		{/if}
 	</Popover.Trigger>
-	<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] gap-0 p-0">
+	<!--
+		Not portalled, and absolute: the panel lives inside the sticky navbar, so
+		the compositor moves the two together. Portalled and `fixed`, floating-ui
+		repositions it from a scroll listener a frame behind the navbar, which
+		stutters while the navbar slides up to its sticky offset.
+	-->
+	<Popover.Content
+		align="end"
+		strategy="absolute"
+		portalProps={{ disabled: true }}
+		class="w-80 max-w-[calc(100vw-2rem)] gap-0 p-0"
+	>
 		<Popover.Header class="border-b px-4 py-3">
 			<Popover.Title>Notifications</Popover.Title>
 		</Popover.Header>
 
 		{#if notifications.announcements.length > 0}
-			<ul class="m-0 flex max-h-[min(28rem,70vh)] list-none flex-col overflow-y-auto p-0">
+			<!-- `overscroll-contain`: scrolling past the list's end mustn't scroll the page beneath. -->
+			<ul
+				class="m-0 flex max-h-[min(28rem,70vh)] list-none flex-col overflow-y-auto overscroll-contain p-0"
+			>
 				{#each notifications.announcements as announcement (announcement.id)}
 					<li
 						class={cn(
